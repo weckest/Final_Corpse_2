@@ -313,6 +313,23 @@ void APlayerCharacter::AirDash(const FInputActionValue& Value)
 	}
 }
 
+void APlayerCharacter::MakeMoney(const FGameplayEventData& EventData)
+{
+	if (EventData.EventTag != FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Killed"))) return;
+	
+	if (UPlayerStats* PlayerStats = this->GetComponentByClass<UPlayerStats>())
+	{
+		if (GEngine)
+		{
+			GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, FString::Printf(TEXT("Making Money")));
+		}
+		float Money = PlayerStats->GetCurrentStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Money")));
+		
+		PlayerStats->UpdateMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Money")), EventData.Magnitude, EEditType::Add);
+		GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Player.MoneyChanged")), this, nullptr, Money});
+	}
+}
+
 bool APlayerCharacter::TryWallJump()
 {
 	UCharacterMovementComponent* MovementComp = GetCharacterMovement();
@@ -396,6 +413,7 @@ void APlayerCharacter::Hit(const FGameplayEventData& EventData)
 		const float& MaxHealth = PlayerStats->GetMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Health")));
 		Health = FMath::Clamp(Health - EventData.Magnitude, 0.0f, MaxHealth);
 		
+		//Remove when the UI works
 		if (GEngine)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, FString::Printf(TEXT("%.2f"), Health));
@@ -488,6 +506,7 @@ void APlayerCharacter::BeginPlay()
 	}
 	
 	GamePlayEvent.AddDynamic(this, &APlayerCharacter::Hit);
+	GamePlayEvent.AddDynamic(this, &APlayerCharacter::MakeMoney);
 	
 }
 

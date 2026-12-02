@@ -7,6 +7,7 @@
 #include "UObject/Interface.h"
 #include "Ability.generated.h"
 
+class UTexture;
 // This class does not need to be modified.
 UCLASS()
 class UAbility : public UActorComponent
@@ -19,4 +20,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Abilities")
 	bool bIsReady = true;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
+	TObjectPtr<UTexture> Asset;
 };

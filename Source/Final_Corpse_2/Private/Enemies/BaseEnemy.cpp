@@ -12,6 +12,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
+#include "Engine/Engine.h"
 #include "opensubdiv/far/error.h"
 
 
@@ -176,6 +177,11 @@ void ABaseEnemy::HandleGameplayEvent(const FGameplayEventData& EventData)
 	float damageDealt = (EventData.Magnitude);
 	
 	EnemyStats->CurrentHealth -= damageDealt;
+	
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Damage Dealt: %.2f"), damageDealt));
+	}
 	
 	ListenedPlayer->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Damaged")), 
 		ListenedPlayer, this, damageDealt});

@@ -139,6 +139,9 @@ public:
 	void GroundDash(const FInputActionValue& Value);
 	void AirDash(const FInputActionValue& Value);
 	
+	UFUNCTION()
+	void MakeMoney(const FGameplayEventData& EventData);
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WallJump")
 	float WallCheckDistance = 65.0f;
 	

@@ -145,7 +145,7 @@ void UAcidEffect::ApplyAcidDamage(
 	{
 		if (!IsValid(Enemy)) continue;
 
-		float Damage = AcidDamage;
+		float Damage = AcidDamage * EffectCount;
 
 		if (APlayerCharacter* Player =
 			Cast<APlayerCharacter>(EventData.Actor))

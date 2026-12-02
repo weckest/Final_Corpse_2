@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "ItemEffect.h"
+#include "Enemies/BaseEnemy.h"
 #include "IceEffect.generated.h"
 
 struct FGameplayEventData;
@@ -22,7 +23,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Effects")
 	float SlowTime = 2.0f;
 	
-	FTimerHandle SlowTimerHandle;
+	UPROPERTY(Transient)
+	TMap<TObjectPtr<ABaseEnemy>, FTimerHandle> SlowTimerHandles{};
 	
 	void OnAdded(AActor* Owner, int32 Count) override;
 	void OnCountChanged(int32 NewCount) override;
@@ -34,6 +36,6 @@ public:
 protected:
 	UFUNCTION()
 	void Slow(const FGameplayEventData& GamePlayEventData);
-	
+	void RestoreEnemySpeed(ABaseEnemy* Enemy);
 	
 };

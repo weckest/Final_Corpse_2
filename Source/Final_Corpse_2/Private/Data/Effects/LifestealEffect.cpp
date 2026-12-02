@@ -52,12 +52,16 @@ void ULifestealEffect::Lifesteal(const FGameplayEventData& GamePlayEventData)
 			float& Health = PlayerStats->GetMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Health")));
 			float& LifeSteal = PlayerStats->GetMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.LifeSteal")));
 			
-			Health += GamePlayEventData.Magnitude * LifeSteal;
+			float LifeToGain = GamePlayEventData.Magnitude * LifeSteal;
+			
+			PlayerStats->UpdateCurrentStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Health")), LifeToGain, EEditType::Add);
 			
 			if (GEngine)
 			{
 				GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("Health Gained: %f"), GamePlayEventData.Magnitude * LifeSteal));
 			}
+			
+			Player->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Player.Healed")), this, nullptr, LifeToGain});
 			//Update the UI?????
 		}
 	}
