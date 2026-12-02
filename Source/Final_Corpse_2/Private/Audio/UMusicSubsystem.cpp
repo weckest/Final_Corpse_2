@@ -4,21 +4,50 @@
 #include "Audio/UMusicSubsystem.h"
 
 #include "TimerManager.h"
+#include "Audio/GameAudioSettings.h"
+#include "Audio/UAudioLibrary.h"
+#include "Audio/USFXSubsystem.h"
 #include "Components/AudioComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 
-void UUMusicSubsystem::PlayMusic(USoundBase* NewTrack)
+void UUMusicSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-	if (!NewTrack)
+	Super::Initialize(Collection);
+	
+	if (const UGameAudioSettings* Settings = GetDefault<UGameAudioSettings>())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("PlayMusic was called without a sound track."));
-		return;
+		TrackLibrary = Settings->MasterAudioLibrary.LoadSynchronous();
 	}
+}
 
-	if (MusicTrack && MusicTrack->GetSound() == NewTrack && MusicTrack->IsPlaying())
+USoundBase* UUMusicSubsystem::FindTrack(FName TrackName) const
+{
+	if (!TrackLibrary)
+	{
+		UE_LOG(LogTemp, Error, TEXT("TrackLibrary was not found."));
+		return nullptr;
+	}
+	
+	if (const TObjectPtr<USoundBase>* Track = TrackLibrary->Tracks.Find(TrackName))
+	{
+		return Track->Get();
+	}
+	
+	UE_LOG(LogTemp, Error, TEXT("Could not find track '%s'."), *TrackName.ToString());
+	return nullptr;
+}
+
+void UUMusicSubsystem::PlayMusic(FName TrackName)
+{
+	if (!TrackLibrary) return;
+	
+	TObjectPtr<USoundBase>* FoundTrack = TrackLibrary->Tracks.Find(TrackName);
+	if (!FoundTrack || !(*FoundTrack)) return;
+	
+	if (MusicTrack && MusicTrack->GetSound() == *FoundTrack && MusicTrack->IsPlaying())
 	{
 		return;
 	}
@@ -26,7 +55,7 @@ void UUMusicSubsystem::PlayMusic(USoundBase* NewTrack)
 	UWorld* World = GetWorld();
 	if (!World)
 	{
-		UE_LOG(LogTemp, Error, TEXT("PlayMusic could not find a world to play '%s' in."), *GetNameSafe(NewTrack));
+		UE_LOG(LogTemp, Error, TEXT("PlayMusic could not find a world to play '%s' in."), *GetNameSafe(*FoundTrack));
 		return;
 	}
 	
@@ -34,7 +63,7 @@ void UUMusicSubsystem::PlayMusic(USoundBase* NewTrack)
 	{
 		MusicTrack = UGameplayStatics::SpawnSound2D(
 			World,
-			NewTrack,
+			*FoundTrack,
 			1.0f,
 			1.0f,
 			0.0f,
@@ -45,18 +74,18 @@ void UUMusicSubsystem::PlayMusic(USoundBase* NewTrack)
 	} else
 	{
 		MusicTrack->Stop();
-		MusicTrack->SetSound(NewTrack);
+		MusicTrack->SetSound(*FoundTrack);
 		MusicTrack->Play();
 	}
 
 	if (!MusicTrack)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to create an audio component for '%s'."), *GetNameSafe(NewTrack));
+		UE_LOG(LogTemp, Error, TEXT("Failed to create an audio component for '%s'."), *GetNameSafe(*FoundTrack));
 		return;
 	}
 
 	UE_LOG(LogTemp, Log, TEXT("Playing music track '%s' (playing: %s)."),
-		*GetNameSafe(NewTrack),
+		*GetNameSafe(*FoundTrack),
 		MusicTrack->IsPlaying() ? TEXT("true") : TEXT("false"));
 }
 
