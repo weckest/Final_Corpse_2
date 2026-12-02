@@ -4,6 +4,8 @@
 #include "Abilities/Gunslinger/Gun.h"
 
 #include "DrawDebugHelpers.h"
+#include "NiagaraComponentPoolMethodEnum.h"
+#include "NiagaraFunctionLibrary.h"
 #include "SAdvancedTransformInputBox.h"
 #include "Abilities/PlayerStats.h"
 #include "Animation/AnimInstance.h"
@@ -108,6 +110,19 @@ void UGun::Shoot(AActor* AbilityUser)
 					0,
 					1.5f
 				);
+				
+				if (GunSmoke) {
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+						GetWorld(),
+						GunSmoke,
+						MuzzleLocation,
+						BulletDirection.ToOrientationRotator(),
+						FVector(1.0f),
+						true,
+						true,
+						ENCPoolMethod::None
+					);
+				}
 
 				if (!bHit) continue;
 
@@ -118,98 +133,44 @@ void UGun::Shoot(AActor* AbilityUser)
 					Player->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Enemy.DamageRequest")), Player, HitActor, DealtDamage});
 				}
 				
-				if (!GetWorld() || !Asset) return;
+				if (!GetWorld() || !Asset) continue;
 
-				// 1. Load the base decal material you created in Step 1
-				// (Right-click M_BaseDecal in Content Browser -> Copy Reference to verify this path)
 				UMaterialInterface* BaseDecalMat = LoadObject<UMaterialInterface>(
 					nullptr, 
-					TEXT("/Game/M_BaseDecal.M_BaseDecal")
+					TEXT("/Game/Materials/M_BaseDecal.M_BaseDecal")
 				);
 
-				if (!BaseDecalMat) return;
+				if (!BaseDecalMat) continue;
 
-				// 2. Create a Dynamic Material Instance and inject your UTexture2D
 				UMaterialInstanceDynamic* DynMat = UMaterialInstanceDynamic::Create(BaseDecalMat, this);
-				DynMat->SetTextureParameterValue(FName("DecalTexture"), Asset);
+				if (DynMat)
+				{
+					DynMat->SetTextureParameterValue(FName("DecalTexture"), Asset);
 
-				// 3. Spawn the decal at the target location
-				FVector DecalSize(64.0f, 128.0f, 128.0f); // X = Projection Depth, Y = Width, Z = Height
-				UGameplayStatics::SpawnDecalAtLocation(
-					GetWorld(),
-					DynMat,
-					DecalSize,
-					bHit ? HitResult.ImpactPoint : BulletEnd,
-					FRotator(ESlateTransformComponent::Rotation),
-					0.0f // Lifespan in seconds (0.0f = stays forever)
-				);
+					float TextureWidth = 252.0f;
+					float TextureHeight = 240.0f;
+
+					float Scale = 0.25f; 
+					float ProjectionDepth = 50.0f;
+
+					FVector DecalSize(
+						ProjectionDepth, 
+						(TextureWidth * Scale) * 0.5f, 
+						(TextureHeight * Scale) * 0.5f
+					);
+
+					FRotator DecalRotation = FRotationMatrix::MakeFromX(-HitResult.ImpactNormal).Rotator();
+
+					UGameplayStatics::SpawnDecalAtLocation(
+						GetWorld(),
+						DynMat,
+						DecalSize,
+						HitResult.ImpactPoint,
+						DecalRotation,
+						0.0f
+					);
+				}
 			}
-		
-			// FVector StartLocation;
-			// FRotator ViewRotation;
-			//
-			// AbilityUser->GetActorEyesViewPoint(StartLocation, ViewRotation);
-			//
-			// FVector ForwardVector = ViewRotation.Vector() + FVector{0.0f, 0.0f, 0.25f};
-			// FVector RightVector = ViewRotation.RotateVector(FVector::RightVector);
-			//
-			// FVector EndLocation = StartLocation + (ForwardVector * AbilityRange);
-			//
-			// FCollisionQueryParams TraceParams;
-			// TraceParams.AddIgnoredActor(AbilityUser);
-
-			// Calculate the angular distance between each pellet.
-			// float BulletSpreadStep = Bullets > 1 ? Spread / (Bullets - 1) : 0.0f;
-			//
-			// for (int i = 0; i < Bullets; i++)
-			// {
-			// 	// Center the spread around the player's forward direction.
-			// 	float SpreadAngle = -(Spread / 2.0f) + (BulletSpreadStep * i);
-			//
-			// 	// Rotate the forward direction around the camera's up axis.
-			// 	FVector BulletDirection = ForwardVector.RotateAngleAxis(
-			// 		SpreadAngle,
-			// 		FVector::UpVector
-			// 	);
-			//
-			// 	FVector BulletEnd = StartLocation + (BulletDirection * AbilityRange);
-			//
-			// 	FHitResult HitResult;
-			//
-			// 	bool bHit = AbilityUser->GetWorld()->LineTraceSingleByChannel(
-			// 		HitResult,
-			// 		StartLocation,
-			// 		BulletEnd,
-			// 		ECC_Visibility,
-			// 		TraceParams
-			// 	);
-			//
-			// 	FColor LineColor = bHit ? FColor::Green : FColor::Red;
-			//
-			// 	DrawDebugLine(
-			// 		AbilityUser->GetWorld(),
-			// 		StartLocation,
-			// 		BulletEnd,
-			// 		LineColor,
-			// 		false,
-			// 		5.0f,
-			// 		0,
-			// 		1.5f
-			// 	);
-			//
-			// 	if (!bHit) continue;
-			//
-			// 	AActor* HitActor = HitResult.GetActor();
-			//
-			// 	if (ABaseEnemy* Enemy = Cast<ABaseEnemy>(HitActor))
-			// 	{
-			// 		UEnemyStatsComponent* EnemyStats = Enemy->GetComponentByClass<UEnemyStatsComponent>();
-			// 		float DealtDamage = Damage * AbilityUser->GetComponentByClass<UPlayerStats>()->GetMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Damage")));
-			// 	
-			// 		APlayerCharacter* Player = Cast<APlayerCharacter>(AbilityUser);
-			// 		Player->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Enemy.DamageRequest")), Player, HitActor, DealtDamage});
-			// 	}
-			// }
 		}
 	}
 }

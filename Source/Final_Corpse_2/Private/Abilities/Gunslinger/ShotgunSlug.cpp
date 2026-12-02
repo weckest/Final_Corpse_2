@@ -4,6 +4,7 @@
 #include "Abilities/Gunslinger/ShotgunSlug.h"
 
 #include "DrawDebugHelpers.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Abilities/PlayerStats.h"
 #include "Animation/AnimInstance.h"
 #include "Character/PlayerCharacter.h"
@@ -12,6 +13,8 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 // Sets default values for this component's properties
 UShotgunSlug::UShotgunSlug()
@@ -122,6 +125,19 @@ void UShotgunSlug::Shoot(AActor* AbilityUser)
 					0,
 					1.5f
 				);
+				
+				if (GunSmoke) {
+					UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+						GetWorld(),
+						GunSmoke,
+						MuzzleLocation,
+						BulletDirection.ToOrientationRotator(),
+						FVector(1.0f),
+						true,
+						true,
+						ENCPoolMethod::None
+					);
+				}
 
 				if (!bHit) continue;
 
@@ -130,6 +146,52 @@ void UShotgunSlug::Shoot(AActor* AbilityUser)
 				{
 					float DealtDamage = Damage * DamageMultiplier;
 					Player->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Enemy.DamageRequest")), Player, HitActor, DealtDamage});
+				}
+				
+				if (!GetWorld() || !Asset) continue;
+
+				// 1. Load the base decal material you created in Step 1
+				// (Right-click M_BaseDecal in Content Browser -> Copy Reference to verify this path)
+				UMaterialInterface* BaseDecalMat = LoadObject<UMaterialInterface>(
+					nullptr, 
+					TEXT("/Game/Materials/M_BaseDecal.M_BaseDecal")
+				);
+
+				if (!BaseDecalMat) continue;
+
+				// 2. Create a Dynamic Material Instance and inject your UTexture2D
+				UMaterialInstanceDynamic* DynMat = UMaterialInstanceDynamic::Create(BaseDecalMat, this);
+				if (DynMat)
+				{
+					DynMat->SetTextureParameterValue(FName("DecalTexture"), Asset);
+
+					// 1. Get the texture's true pixel dimensions (1 pixel = 1 cm at 1.0 scale)
+					float TextureWidth = 252.0f;
+					float TextureHeight = 240.0f;
+
+					// 2. Use a uniform scale factor (1.0f = exact pixel-to-cm size, 0.5f = half size, 0.1f = 10% size)
+					float Scale = 0.25f; 
+					float ProjectionDepth = 50.0f; // Keep depth shallow so it doesn't bleed onto objects behind the wall
+
+					// Note: In Unreal decals, Y is horizontal width and Z is vertical height
+					FVector DecalSize(
+						ProjectionDepth, 
+						(TextureWidth * Scale) * 0.5f, 
+						(TextureHeight * Scale) * 0.5f
+					);
+
+					// 3. Orient the decal so it projects straight into the surface you hit
+					FRotator DecalRotation = FRotationMatrix::MakeFromX(-HitResult.ImpactNormal).Rotator();
+				
+					// Static walls/buildings: spawn directly at world location
+					UGameplayStatics::SpawnDecalAtLocation(
+						GetWorld(),
+						DynMat,
+						DecalSize,
+						HitResult.ImpactPoint,
+						DecalRotation,
+						0.0f
+					);
 				}
 			}
 		}

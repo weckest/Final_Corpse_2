@@ -8,6 +8,8 @@
 #include "Gun.generated.h"
 
 
+class UNiagaraSystem;
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class FINAL_CORPSE_2_API UGun : public UAbility
 {
@@ -36,13 +38,16 @@ protected:
 	float CurrentCooldownTime = 0.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
-	float AbilityRange = 1000.0f;
+	float AbilityRange = 2000.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
-	int Bullets = 2;
+	int Bullets = 5;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities", meta = (ClampMax = "360.0"))
 	float Spread = 20.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
+	TObjectPtr<UNiagaraSystem> GunSmoke;
 
 public:
 	// Called every frame

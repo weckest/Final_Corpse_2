@@ -8,6 +8,8 @@
 #include "ShotgunSlug.generated.h"
 
 
+class UNiagaraSystem;
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class FINAL_CORPSE_2_API UShotgunSlug : public UAbility
 {
@@ -37,13 +39,16 @@ protected:
 	float CurrentCooldownTime = 0.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
-	float AbilityRange = 1000.0f;
+	float AbilityRange = 5000.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
 	int Bullets = 1;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities", meta = (ClampMax = "360.0"))
 	float Spread = 10.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
+	TObjectPtr<UNiagaraSystem> GunSmoke;
 
 public:
 	// Called every frame
