@@ -98,6 +98,15 @@ public:
 	
 	UFUNCTION(BlueprintPure, Category="Enemy|Attack")
 	float GetAttackDamage() const;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
+	FName AttackSFX;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
+	FName WalkSFX;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
+	FName DeathSFX;
 
 private:
 	

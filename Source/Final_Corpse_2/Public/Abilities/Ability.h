@@ -23,4 +23,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Abilities")
 	TObjectPtr<UTexture> Asset;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
+	FName FireSFX;
 };

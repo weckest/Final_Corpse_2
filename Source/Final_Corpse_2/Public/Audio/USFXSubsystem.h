@@ -34,5 +34,5 @@ private:
 	UPROPERTY()
 	TObjectPtr<UAudioLibrary> SoundLibrary;
 	
-	float GlobalSFXVolume;	
+	float GlobalSFXVolume = 0.7f;	
 };

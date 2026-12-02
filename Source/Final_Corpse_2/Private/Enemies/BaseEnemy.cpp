@@ -11,9 +11,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
+#include "Audio/USFXSubsystem.h"
 #include "Core/FinalCorpse2GameMode.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 
 
 // Sets default valu
@@ -160,6 +162,14 @@ void ABaseEnemy::Attack()
 		UE_LOG(LogTemp, Warning, TEXT("AttackMontage is not set for %s"), *GetName());
 		ApplyAttackHit();
 	}
+	
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFXAtLocation(AttackSFX, GetActorLocation());
+		}
+	}
 }
 
 void ABaseEnemy::ApplyAttackHit()
@@ -254,6 +264,14 @@ void ABaseEnemy::Die()
 			this,
 			GetGoldValue()
 		});
+	}
+	
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFXAtLocation(DeathSFX, GetActorLocation());
+		}
 	}
 	
 	Destroy();

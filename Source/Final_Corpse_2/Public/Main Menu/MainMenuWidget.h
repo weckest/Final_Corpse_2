@@ -53,6 +53,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Menu")
 	FName GameplayLevelName = FName("CityMap");
 	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
+	FName UIClickSFX;
+	
 private:
 	UFUNCTION()
 	void OnPlayClicked();
