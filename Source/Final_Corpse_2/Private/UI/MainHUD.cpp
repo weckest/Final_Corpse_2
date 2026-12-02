@@ -44,6 +44,7 @@ void UMainHUD::RefreshGoldandScore()
 	{
 		static const FGameplayTag MoneyTag = FGameplayTag::RequestGameplayTag(FName("Stats.Money"));
 		const float* CurrentMoney = PlayerStats->MaxStats.Find(MoneyTag);
+		
 		if (CurrentMoney)
 		{
 			GoldText->SetText(FText::FromString(FString::Printf(TEXT("Gold: %.0f"), CurrentMoney ? *CurrentMoney : 0.0f)));
