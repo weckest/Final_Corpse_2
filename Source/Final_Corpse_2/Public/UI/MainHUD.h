@@ -59,11 +59,6 @@ private:
 	
 
 	
-	UFUNCTION()
-	void UpdatePrimaryAbility(const FGameplayEventData& GameplayEventData);
-	
-	UFUNCTION()
-	void UpdateSecondaryAbility(const FGameplayEventData& GameplayEventData);
 	
 	UFUNCTION()
 	void HandleHealthEvent(const FGameplayEventData& GameplayEventData);
