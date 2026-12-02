@@ -4,9 +4,11 @@
 #include "Enemies/SubClassEnem/Elite/Brutes.h"
 
 #include "DrawDebugHelpers.h"
+#include "NiagaraFunctionLibrary.h"
 #include "Character/PlayerCharacter.h"
 #include "Components/CapsuleComponent.h"
 #include "Enemies/EnemyStatsComponent.h"
+#include "Engine/World.h"
 
 
 // Sets default values
@@ -48,6 +50,19 @@ void ABrutes::ApplyAttackHit()
 	{
 		DrawDebugCircle(GetWorld(), Center + FVector(0,0,5), AoeRadius, 48, FColor::Red,
 			false, 1.0f, 0, 3.0f, FVector(1,0,0),FVector(0,1,0), false);
+	}
+	
+	if (AttackEffect) {
+		UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			GetWorld(),
+			AttackEffect,
+			Center,
+			FRotator::ZeroRotator,
+			FVector(1.0f),
+			true,
+			true,
+			ENCPoolMethod::None
+		);
 	}
 	
 	APlayerCharacter* Player = GetTargetPlayer();

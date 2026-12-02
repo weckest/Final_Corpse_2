@@ -6,6 +6,8 @@
 #include "Enemies/EliteEnem.h"
 #include "Brutes.generated.h"
 
+class UNiagaraSystem;
+
 UCLASS()
 class FINAL_CORPSE_2_API ABrutes : public AEliteEnem
 {
@@ -32,6 +34,9 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category="Enemy|Attack|AoE")
 	bool bDrawDebugAoe = true;
+	
+	UPROPERTY(EditAnywhere, Category = "Enemy|Attack")
+	TObjectPtr<UNiagaraSystem> AttackEffect;
 	
 	
 
