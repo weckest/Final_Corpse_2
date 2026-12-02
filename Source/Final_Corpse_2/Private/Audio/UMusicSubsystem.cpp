@@ -1,22 +1,39 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UMusicSubsystem.h"
+#include "Audio/UMusicSubsystem.h"
 
 #include "TimerManager.h"
 #include "Components/AudioComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
 
 void UUMusicSubsystem::PlayMusic(USoundBase* NewTrack)
 {
-	if (!NewTrack) return;
+	if (!NewTrack)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("PlayMusic was called without a sound track."));
+		return;
+	}
+
+	if (MusicTrack && MusicTrack->GetSound() == NewTrack && MusicTrack->IsPlaying())
+	{
+		return;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		UE_LOG(LogTemp, Error, TEXT("PlayMusic could not find a world to play '%s' in."), *GetNameSafe(NewTrack));
+		return;
+	}
 	
 	if (!MusicTrack)
 	{
-		MusicTrack = UGameplayStatics::CreateSound2D(
-			GetWorld(),
+		MusicTrack = UGameplayStatics::SpawnSound2D(
+			World,
 			NewTrack,
 			1.0f,
 			1.0f,
@@ -27,9 +44,20 @@ void UUMusicSubsystem::PlayMusic(USoundBase* NewTrack)
 		);
 	} else
 	{
+		MusicTrack->Stop();
 		MusicTrack->SetSound(NewTrack);
+		MusicTrack->Play();
 	}
-	
+
+	if (!MusicTrack)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to create an audio component for '%s'."), *GetNameSafe(NewTrack));
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("Playing music track '%s' (playing: %s)."),
+		*GetNameSafe(NewTrack),
+		MusicTrack->IsPlaying() ? TEXT("true") : TEXT("false"));
 }
 
 void UUMusicSubsystem::SetMusicVolume(float NewVolume)

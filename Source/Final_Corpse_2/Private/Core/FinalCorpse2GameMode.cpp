@@ -3,13 +3,37 @@
 
 #include "Core/FinalCorpse2GameMode.h"
 #include "Character/BaseCharacter.h"
+#include "Audio/UMusicSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
+#include "Sound/SoundBase.h"
+#include "UObject/ConstructorHelpers.h"
 
 AFinalCorpse2GameMode::AFinalCorpse2GameMode()
 {
 	DefaultPawnClass = ABaseCharacter::StaticClass();
+
+	static ConstructorHelpers::FObjectFinder<USoundBase> MainTheme(
+		TEXT("/Game/Audio/Music/TFC2-MainTheme.TFC2-MainTheme"));
+	if (MainTheme.Succeeded())
+	{
+		BackgroundMusic = MainTheme.Object;
+	}
+}
+
+void AFinalCorpse2GameMode::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (UGameInstance* GameInstance = GetGameInstance())
+	{
+		if (UUMusicSubsystem* MusicSubsystem = GameInstance->GetSubsystem<UUMusicSubsystem>())
+		{
+			MusicSubsystem->PlayMusic(BackgroundMusic);
+		}
+	}
 }
 
 float AFinalCorpse2GameMode::GetDifficultyMultiplier() const

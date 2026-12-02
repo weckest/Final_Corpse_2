@@ -6,6 +6,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "FinalCorpse2GameMode.generated.h"
 
+class USoundBase;
+
 /**
  * 
  */
@@ -16,6 +18,8 @@ class FINAL_CORPSE_2_API AFinalCorpse2GameMode : public AGameModeBase
 	
 public:
 	AFinalCorpse2GameMode();
+
+	virtual void BeginPlay() override;
 	
 	UFUNCTION(BlueprintPure, Category = "Difficulty")
 	float GetDifficultyMultiplier() const;
@@ -28,6 +32,9 @@ public:
 	
 	
 protected:
+
+	UPROPERTY(EditDefaultsOnly, Category = "Audio")
+	TObjectPtr<USoundBase> BackgroundMusic;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Difficulty", meta = (ClampMin = "0"))
 	float DifficultyPerMinute = 0.05f;
