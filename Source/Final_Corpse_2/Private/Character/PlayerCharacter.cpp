@@ -325,9 +325,9 @@ void APlayerCharacter::MakeMoney(const FGameplayEventData& EventData)
 		
 		if (PlayerStats->CurrentStats.Contains(MoneyTag))
 		{
-			PlayerStats->UpdateCurrentStatValue(MoneyTag, EventData.Magnitude, EEditType::Add);
+			PlayerStats->UpdateMaxStatValue(MoneyTag, EventData.Magnitude, EEditType::Add);
 			GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Player.MoneyChanged")), 
-				this, nullptr, PlayerStats->CurrentStats[MoneyTag]});
+				this, nullptr, PlayerStats->MaxStats[MoneyTag]});
 		}
 	}
 	
