@@ -115,16 +115,16 @@ void UShotgunSlug::Shoot(AActor* AbilityUser)
 				);
 
 				FColor LineColor = bHit ? FColor::Green : FColor::Red;
-				DrawDebugLine(
-					AbilityUser->GetWorld(),
-					MuzzleLocation,
-					bHit ? HitResult.ImpactPoint : BulletEnd,
-					LineColor,
-					false,
-					5.0f,
-					0,
-					1.5f
-				);
+				// DrawDebugLine(
+				// 	AbilityUser->GetWorld(),
+				// 	MuzzleLocation,
+				// 	bHit ? HitResult.ImpactPoint : BulletEnd,
+				// 	LineColor,
+				// 	false,
+				// 	5.0f,
+				// 	0,
+				// 	1.5f
+				// );
 				
 				if (GunSmoke) {
 					UNiagaraFunctionLibrary::SpawnSystemAtLocation(
@@ -170,7 +170,7 @@ void UShotgunSlug::Shoot(AActor* AbilityUser)
 					float TextureHeight = 240.0f;
 
 					// 2. Use a uniform scale factor (1.0f = exact pixel-to-cm size, 0.5f = half size, 0.1f = 10% size)
-					float Scale = 0.25f; 
+					float Scale = 0.2f; 
 					float ProjectionDepth = 50.0f; // Keep depth shallow so it doesn't bleed onto objects behind the wall
 
 					// Note: In Unreal decals, Y is horizontal width and Z is vertical height

@@ -100,16 +100,16 @@ void UGun::Shoot(AActor* AbilityUser)
 				);
 
 				FColor LineColor = bHit ? FColor::Green : FColor::Red;
-				DrawDebugLine(
-					AbilityUser->GetWorld(),
-					MuzzleLocation,
-					bHit ? HitResult.ImpactPoint : BulletEnd,
-					LineColor,
-					false,
-					5.0f,
-					0,
-					1.5f
-				);
+				// DrawDebugLine(
+				// 	AbilityUser->GetWorld(),
+				// 	MuzzleLocation,
+				// 	bHit ? HitResult.ImpactPoint : BulletEnd,
+				// 	LineColor,
+				// 	false,
+				// 	5.0f,
+				// 	0,
+				// 	1.5f
+				// );
 				
 				if (GunSmoke) {
 					UNiagaraFunctionLibrary::SpawnSystemAtLocation(
@@ -150,7 +150,7 @@ void UGun::Shoot(AActor* AbilityUser)
 					float TextureWidth = 252.0f;
 					float TextureHeight = 240.0f;
 
-					float Scale = 0.25f; 
+					float Scale = 0.15f; 
 					float ProjectionDepth = 50.0f;
 
 					FVector DecalSize(
