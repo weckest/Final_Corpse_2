@@ -56,6 +56,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Hit Flash")
 	TObjectPtr<UMaterialInterface> HitFlashMaterial;
 	
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> HitFlashMID;
+	
 	void PlayHitFlash();
 
 public:
