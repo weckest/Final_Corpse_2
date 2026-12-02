@@ -14,13 +14,6 @@
 AFinalCorpse2GameMode::AFinalCorpse2GameMode()
 {
 	DefaultPawnClass = ABaseCharacter::StaticClass();
-
-	static ConstructorHelpers::FObjectFinder<USoundBase> MainTheme(
-		TEXT("/Game/Audio/Music/TFC2-MainTheme.TFC2-MainTheme"));
-	if (MainTheme.Succeeded())
-	{
-		BackgroundMusic = MainTheme.Object;
-	}
 }
 
 void AFinalCorpse2GameMode::BeginPlay()
@@ -31,7 +24,7 @@ void AFinalCorpse2GameMode::BeginPlay()
 	{
 		if (UUMusicSubsystem* MusicSubsystem = GameInstance->GetSubsystem<UUMusicSubsystem>())
 		{
-			MusicSubsystem->PlayMusic(BackgroundMusic);
+			MusicSubsystem->PlayMusic("MainTheme");
 		}
 	}
 }
