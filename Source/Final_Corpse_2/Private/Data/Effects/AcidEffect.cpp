@@ -147,11 +147,9 @@ void UAcidEffect::ApplyAcidDamage(
 
 		float Damage = AcidDamage * EffectCount;
 
-		if (APlayerCharacter* Player =
-			Cast<APlayerCharacter>(EventData.Actor))
+		if (APlayerCharacter* Player = Cast<APlayerCharacter>(EventData.Actor))
 		{
-			if (UPlayerStats* PlayerStats =
-				Player->GetComponentByClass<UPlayerStats>())
+			if (UPlayerStats* PlayerStats = Player->GetComponentByClass<UPlayerStats>())
 			{
 				Damage *= PlayerStats->GetMaxStatValue(
 					FGameplayTag::RequestGameplayTag(
@@ -159,10 +157,7 @@ void UAcidEffect::ApplyAcidDamage(
 					)
 				);
 			}
-		}
-
-		if (APlayerCharacter* Player = Cast<APlayerCharacter>(Owner))
-		{
+			
 			Player->GamePlayEvent.Broadcast({
 				FGameplayTag::RequestGameplayTag(
 					FName("Event.Enemy.DamageRequest")),
