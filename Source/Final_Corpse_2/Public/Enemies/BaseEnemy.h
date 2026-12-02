@@ -52,6 +52,11 @@ protected:
 	APlayerCharacter* GetTargetPlayer();
 	
 	bool SendPlayerDamage(float Damage);
+	
+	UPROPERTY(EditDefaultsOnly, Category="Hit Flash")
+	TObjectPtr<UMaterialInterface> HitFlashMaterial;
+	
+	void PlayHitFlash();
 
 public:
 	virtual void BeginPlay() override;

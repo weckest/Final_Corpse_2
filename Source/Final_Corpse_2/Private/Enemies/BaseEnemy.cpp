@@ -57,6 +57,11 @@ void ABaseEnemy::EndSpawnAnimation()
 	GetCharacterMovement()->SetDefaultMovementMode();
 }
 
+void ABaseEnemy::PlayHitFlash()
+{
+	GetMesh()->SetCustomPrimitiveDataFloat(0, GetWorld()->GetTimeSeconds());
+}
+
 // Called when the game starts or when spawned
 void ABaseEnemy::BeginPlay()
 {
@@ -103,6 +108,12 @@ void ABaseEnemy::BeginPlay()
 		{
 			EndSpawnAnimation();
 		}
+	}
+	
+	if (HitFlashMaterial)
+	{
+		GetMesh()->SetOverlayMaterial(HitFlashMaterial);
+		GetMesh()->SetCustomPrimitiveDataFloat(0, -100.f);
 	}
 
 }
@@ -184,6 +195,8 @@ void ABaseEnemy::HandleGameplayEvent(const FGameplayEventData& EventData)
 	float damageDealt = (EventData.Magnitude);
 	
 	EnemyStats->CurrentHealth -= damageDealt;
+	
+	PlayHitFlash();
 	
 	if (GEngine)
 	{
