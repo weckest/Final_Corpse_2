@@ -5,7 +5,6 @@
 
 #include "Character/PlayerCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "EdGraph/EdGraphNode.h"
 #include "Enemies/EnemyStatsComponent.h"
 #include "Enemies/AiControllers/BaseAiController.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -13,8 +12,8 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Core/FinalCorpse2GameMode.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/Engine.h"
-#include "opensubdiv/far/error.h"
 
 
 // Sets default valu
@@ -39,6 +38,10 @@ ABaseEnemy::ABaseEnemy()
 	Move->bOrientRotationToMovement = true;
 	Move->bUseControllerDesiredRotation = true;
 	Move->RotationRate = FRotator(0.f, 540.f, 0.f);
+	
+	Move->bUseRVOAvoidance = true;
+	Move->AvoidanceConsiderationRadius = 250.f;
+	Move->AvoidanceWeight = 0.5f;
 }
 
 void ABaseEnemy::OnSpawnMontageEnded(UAnimMontage* Montage, bool bInterrupted)
@@ -59,7 +62,10 @@ void ABaseEnemy::EndSpawnAnimation()
 
 void ABaseEnemy::PlayHitFlash()
 {
-	GetMesh()->SetCustomPrimitiveDataFloat(0, GetWorld()->GetTimeSeconds());
+	if (HitFlashMID)
+	{
+		HitFlashMID->SetScalarParameterValue(TEXT("HitTime"), GetWorld()->GetTimeSeconds());
+	}
 }
 
 // Called when the game starts or when spawned
@@ -112,8 +118,9 @@ void ABaseEnemy::BeginPlay()
 	
 	if (HitFlashMaterial)
 	{
-		GetMesh()->SetOverlayMaterial(HitFlashMaterial);
-		GetMesh()->SetCustomPrimitiveDataFloat(0, -100.f);
+		HitFlashMID = UMaterialInstanceDynamic::Create(HitFlashMaterial, this);
+		HitFlashMID->SetScalarParameterValue(TEXT("HitTime"), -100.f);
+		GetMesh()->SetOverlayMaterial(HitFlashMID);
 	}
 
 }
