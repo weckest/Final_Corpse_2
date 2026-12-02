@@ -43,7 +43,8 @@ void UMainHUD::RefreshGoldandScore()
 	if (GoldText && PlayerStats)
 	{
 		static const FGameplayTag MoneyTag = FGameplayTag::RequestGameplayTag(FName("Stats.Money"));
-		const float* CurrentMoney = PlayerStats->CurrentStats.Find(MoneyTag);
+		const float* CurrentMoney = PlayerStats->MaxStats.Find(MoneyTag);
+		
 		if (CurrentMoney)
 		{
 			GoldText->SetText(FText::FromString(FString::Printf(TEXT("Gold: %.0f"), CurrentMoney ? *CurrentMoney : 0.0f)));
@@ -57,25 +58,6 @@ void UMainHUD::RefreshGoldandScore()
 	}
 }
 
-void UMainHUD::UpdatePrimaryAbility(const FGameplayEventData& GameplayEventData)
-{
-	if (GameplayEventData.EventTag != FGameplayTag::RequestGameplayTag(FName("Event.Player.Ability.Primary.Ready"))) return;
-	
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, TEXT("Primary Ready"));
-	}
-}
-
-void UMainHUD::UpdateSecondaryAbility(const FGameplayEventData& GameplayEventData)
-{
-	if (GameplayEventData.EventTag != FGameplayTag::RequestGameplayTag(FName("Event.Player.Ability.Secondary.Ready"))) return;
-	
-	if (GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, TEXT("Secondary Ready"));
-	}
-}
 
 void UMainHUD::HandleHealthEvent(const FGameplayEventData& GameplayEventData)
 {
@@ -164,8 +146,13 @@ void UMainHUD::RefreshAll()
 void UMainHUD::HandleStatChanged(FGameplayTag StatTag)
 {
 	static const FGameplayTag healthTag = FGameplayTag::RequestGameplayTag(FName("Stats.Health"));
+	static const FGameplayTag moneyTag = FGameplayTag::RequestGameplayTag(FName("Stats.Money"));
 	if (StatTag == healthTag)
 	{
 		RefreshHealth();
+	}
+	else if (StatTag == moneyTag)
+	{
+		RefreshGoldandScore();
 	}
 }
