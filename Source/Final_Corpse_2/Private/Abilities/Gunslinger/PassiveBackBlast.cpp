@@ -60,7 +60,7 @@ void UPassiveBackBlast::BackBlast(const FGameplayEventData& EventData)
 			{
 				GEngine->AddOnScreenDebugMessage(-1, 1.0f, FColor::Green, FString::Printf(TEXT("Blasting Bros Back Before: %f"), Forward.Dot(Player->GetActorRightVector())));
 			}
-			Forward *= -CurrentForce * (Player->GetComponentByClass<UPlayerStats>()->GetMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Damage"))) * 0.1f);
+			Forward *= -CurrentForce * (Player->GetComponentByClass<UPlayerStats>()->GetMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Damage"))) * 0.5f);
 			
 			CurrentForce *= 0.75f;
 			
