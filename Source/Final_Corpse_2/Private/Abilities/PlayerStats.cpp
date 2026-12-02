@@ -95,7 +95,8 @@ void UPlayerStats::UpdateCurrentStats(UInventoryComponent* InventoryComponent)
 	
 	for (auto Stat : MaxStats)
 	{
-		if (Stat.Value != BaseStats[Stat.Key] && Stat.Key != FGameplayTag::RequestGameplayTag(FName("Stats.Money")))
+		if (Stat.Key == FGameplayTag::RequestGameplayTag(FName("Stats.Money"))) continue;
+		if (Stat.Value != BaseStats[Stat.Key])
 		{
 			MaxStats[Stat.Key] = BaseStats[Stat.Key];
 		}
