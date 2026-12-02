@@ -12,6 +12,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
+#include "Core/FinalCorpse2GameMode.h"
 #include "Engine/Engine.h"
 #include "opensubdiv/far/error.h"
 
@@ -61,9 +62,15 @@ void ABaseEnemy::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	if (const AFinalCorpse2GameMode* GM = GetWorld()->GetAuthGameMode<AFinalCorpse2GameMode>())
+	{
+		DifficultyMult = GM->GetDifficultyMultiplier();
+		RewardMultiplier = GM->GetRewardMultiplier();
+	}
+	
 	if (EnemyStats)
 	{
-		EnemyStats->MaxHealth = EnemyStats->BaseMaxHealth;
+		EnemyStats->MaxHealth = EnemyStats->BaseMaxHealth * DifficultyMult;
 		EnemyStats->CurrentHealth = EnemyStats->MaxHealth;
 		
 		GetCharacterMovement()->MaxWalkSpeed = EnemyStats->BaseMoveSpeed;
@@ -152,7 +159,7 @@ void ABaseEnemy::ApplyAttackHit()
 	const float MinDot = FMath::Cos(FMath::DegreesToRadians(HitHalfAngle));
 	if (FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToPlayer.GetSafeNormal2D())< MinDot)return;
 	
-	SendPlayerDamage(EnemyStats->BaseAttack);
+	SendPlayerDamage(GetAttackDamage());
 }
 
 bool ABaseEnemy::CanAttack() const
@@ -199,6 +206,21 @@ void ABaseEnemy::CheckDeath()
 	}
 }
 
+float ABaseEnemy::GetGoldValue() const
+{
+	return EnemyStats ? EnemyStats->BaseGold * RewardMultiplier : 0.0f;
+}
+
+float ABaseEnemy::GetScoreValue() const
+{
+	return EnemyStats ? EnemyStats->BaseScore * RewardMultiplier : 0.0f;
+}
+
+float ABaseEnemy::GetAttackDamage() const
+{
+	return EnemyStats ? EnemyStats->BaseAttack * DifficultyMult : 0.0f;
+}
+
 void ABaseEnemy::Die()
 {
 	bIsDead = true;
@@ -206,6 +228,12 @@ void ABaseEnemy::Die()
 	if (ListenedPlayer)
 	{
 		ListenedPlayer->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Killed")), ListenedPlayer, this, 0.0f});
+		ListenedPlayer->GamePlayEvent.Broadcast({
+			FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Killed")),
+			ListenedPlayer,
+			this,
+			GetGoldValue()
+		});
 	}
 	
 	Destroy();

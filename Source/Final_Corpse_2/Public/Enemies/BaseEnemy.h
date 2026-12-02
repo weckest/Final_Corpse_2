@@ -82,9 +82,19 @@ public:
 	
 	UBehaviorTree* GetBehaviorTree() const {return BehaviorTree;};
 	
+	UFUNCTION(BlueprintPure, Category= "Enemy|Rewards")
+	float GetGoldValue() const;
 
+	UFUNCTION(BlueprintPure, Category= "Enemy|Rewards")
+	float GetScoreValue() const;
 	
+	UFUNCTION(BlueprintPure, Category="Enemy|Attack")
+	float GetAttackDamage() const;
+
 private:
+	
+	float DifficultyMult = 1.0f;
+	float RewardMultiplier = 1.0f;
 	
 	FVector DefaultMeshLocation;
 	

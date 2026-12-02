@@ -28,6 +28,9 @@ public:
 	
 	UPROPERTY(BlueprintAssignable, Category = "Events")
 	FOnGameplayEvent GamePlayEvent;
+	
+	UFUNCTION(BlueprintPure, Category = "Scores")
+	int32 GetScore() const {return Score;}
 
 protected:
 	// Called when the game starts or when spawned
@@ -41,6 +44,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UGameOverWidget> GameOverWidgetClass;
 
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Score")
+	int32 Score;
+	
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

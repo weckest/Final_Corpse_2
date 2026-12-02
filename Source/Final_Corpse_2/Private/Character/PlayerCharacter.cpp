@@ -9,6 +9,8 @@
 #include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaminaComponent.h"
+#include "Enemies/BaseEnemy.h"
+#include "Enemies/EnemyStatsComponent.h"
 #include "Engine/Engine.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -317,16 +319,26 @@ void APlayerCharacter::MakeMoney(const FGameplayEventData& EventData)
 {
 	if (EventData.EventTag != FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Killed"))) return;
 	
-	if (UPlayerStats* PlayerStats = this->GetComponentByClass<UPlayerStats>())
+	if (UPlayerStats* PlayerStats = GetComponentByClass<UPlayerStats>())
 	{
-		if (GEngine)
-		{
-			GEngine->AddOnScreenDebugMessage(-1, 3.0f, FColor::Cyan, FString::Printf(TEXT("Making Money")));
-		}
-		float Money = PlayerStats->GetCurrentStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Money")));
+		static const FGameplayTag MoneyTag = FGameplayTag::RequestGameplayTag(FName("Stats.Money"));
 		
-		PlayerStats->UpdateMaxStatValue(FGameplayTag::RequestGameplayTag(FName("Stats.Money")), EventData.Magnitude, EEditType::Add);
-		GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Player.MoneyChanged")), this, nullptr, Money});
+		if (PlayerStats->CurrentStats.Contains(MoneyTag))
+		{
+			PlayerStats->UpdateCurrentStatValue(MoneyTag, EventData.Magnitude, EEditType::Add);
+			GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Player.MoneyChanged")), 
+				this, nullptr, PlayerStats->CurrentStats[MoneyTag]});
+		}
+	}
+	
+	if (const ABaseEnemy* Enemy = Cast<ABaseEnemy>(EventData.Target))
+	{
+		if (const UEnemyStatsComponent* EnemyStats = Enemy->GetEnemyStats())
+		{
+			Score += FMath::RoundToInt(Enemy->GetScoreValue());
+			GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Player.ScoreChanged")), 
+				this, nullptr, static_cast<float>(Score)});
+		}
 	}
 }
 
@@ -459,6 +471,7 @@ void APlayerCharacter::ShowGameOverUI()
 		if (UGameOverWidget* GameOverWidget = CreateWidget<UGameOverWidget>(PC, GameOverWidgetClass))
 		{
 			GameOverWidget->AddToViewport();
+			GameOverWidget->ShowResults(Score, GetWorld()->GetTimeSeconds());
 		
 			FInputModeUIOnly InputMode;
 			InputMode.SetWidgetToFocus(GameOverWidget->TakeWidget());

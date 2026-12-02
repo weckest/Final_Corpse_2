@@ -16,6 +16,8 @@ ABrutes::ABrutes()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
+	EnemyStats->BaseGold = 25.0f;
+	EnemyStats->BaseScore = 200;
 }
 
 // Called when the game starts or when spawned
@@ -73,5 +75,5 @@ void ABrutes::ApplyAttackHit()
 	if (FVector::DistSquared2D(Center,PlayerFeet) > AoeRadius * AoeRadius) return;
 	if (PlayerFeet.Z - Center.Z > AoeMaxHeight) return;
 	
-	SendPlayerDamage(EnemyStats->BaseAttack);
+	SendPlayerDamage(GetAttackDamage());
 }

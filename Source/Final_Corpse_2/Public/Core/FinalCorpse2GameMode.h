@@ -12,7 +12,25 @@
 UCLASS()
 class FINAL_CORPSE_2_API AFinalCorpse2GameMode : public AGameModeBase
 {
+	GENERATED_BODY()
+	
+public:
 	AFinalCorpse2GameMode();
 	
-	GENERATED_BODY()
+	UFUNCTION(BlueprintPure, Category = "Difficulty")
+	float GetDifficultyMultiplier() const;
+	
+	UFUNCTION(BlueprintPure, Category = "Difficulty")
+	float GetRewardMultiplier() const;
+	
+protected:
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Difficulty", meta = (ClampMin = "0"))
+	float DifficultyPerMinute = 0.05f;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Difficulty", meta = (ClampMin = "0"))
+	float RewardPerMinute = 0.03f;
+	
+private:
+	float GetMinutesElapsed() const;
 };

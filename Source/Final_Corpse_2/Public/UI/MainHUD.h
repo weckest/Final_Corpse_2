@@ -38,7 +38,19 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="HUD")
 	TSubclassOf<UItemSlotWidget> ItemSlotClass;
 	
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> GoldText;
+	
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> ScoreText;
+	
+	
 private:
+	UFUNCTION()
+	void HandleGoldScoreEvent(const FGameplayEventData& GameplayEventData);
+	
+	void RefreshGoldandScore();
+	
 	UPROPERTY()
 	TObjectPtr<UInventoryComponent> InventoryComponent;
 	

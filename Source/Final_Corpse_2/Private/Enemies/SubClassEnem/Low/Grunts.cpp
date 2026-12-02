@@ -3,12 +3,16 @@
 
 #include "Enemies/SubClassEnem/Low/Grunts.h"
 
+#include "Enemies/EnemyStatsComponent.h"
+
 
 // Sets default values
 AGrunts::AGrunts()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false;
+	EnemyStats->BaseGold = 5.0f;
+	EnemyStats->BaseScore = 100;
 }
 
 // Called when the game starts or when spawned

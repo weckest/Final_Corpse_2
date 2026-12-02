@@ -27,6 +27,36 @@ void UMainHUD::NativeConstruct()
 	}
 }
 
+void UMainHUD::HandleGoldScoreEvent(const FGameplayEventData& GameplayEventData)
+{
+	static const FGameplayTag MoneyTag = FGameplayTag::RequestGameplayTag(FName("Event.Player.MoneyChanged"));
+	static const FGameplayTag ScoreTag = FGameplayTag::RequestGameplayTag(FName("Event.Player.ScoreChanged"));
+	
+	if (GameplayEventData.EventTag == MoneyTag || GameplayEventData.EventTag == ScoreTag)
+	{
+		RefreshGoldandScore();
+	}
+}
+
+void UMainHUD::RefreshGoldandScore()
+{
+	if (GoldText && PlayerStats)
+	{
+		static const FGameplayTag MoneyTag = FGameplayTag::RequestGameplayTag(FName("Stats.Money"));
+		const float* CurrentMoney = PlayerStats->CurrentStats.Find(MoneyTag);
+		if (CurrentMoney)
+		{
+			GoldText->SetText(FText::FromString(FString::Printf(TEXT("Gold: %.0f"), CurrentMoney ? *CurrentMoney : 0.0f)));
+		}
+	}
+	
+	if (ScoreText)
+	{
+		const APlayerCharacter* Character = Cast<APlayerCharacter>(GetOwningPlayerPawn());
+		ScoreText->SetText(FText::FromString(FString::Printf(TEXT("Score: %d"), Character ? Character->GetScore() : 0)));
+	}
+}
+
 void UMainHUD::UpdatePrimaryAbility(const FGameplayEventData& GameplayEventData)
 {
 	if (GameplayEventData.EventTag != FGameplayTag::RequestGameplayTag(FName("Event.Player.Ability.Primary.Ready"))) return;
@@ -109,6 +139,7 @@ void UMainHUD::TryBindToPlayer()
 	{
 
 		Character->GamePlayEvent.AddDynamic(this, &UMainHUD::HandleHealthEvent);
+		Character->GamePlayEvent.AddDynamic(this, &UMainHUD::HandleGoldScoreEvent);
 		
 		if (PlayerStats)
 		{
@@ -127,6 +158,7 @@ void UMainHUD::RefreshAll()
 	TryBindToPlayer();
 	RefreshHealth();
 	RefreshItemBar();
+	RefreshGoldandScore();
 }
 
 void UMainHUD::HandleStatChanged(FGameplayTag StatTag)

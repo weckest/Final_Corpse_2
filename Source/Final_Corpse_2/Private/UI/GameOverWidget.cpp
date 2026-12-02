@@ -4,7 +4,34 @@
 #include "UI/GameOverWidget.h"
 
 #include "Components/Button.h"
+#include "Components/TextBlock.h"
+#include "Core/FC2SaveGame.h"
 #include "Kismet/GameplayStatics.h"
+#include "PhysicsField/PhysicsFieldComponent.h"
+
+void UGameOverWidget::ShowResults(int32 FinalScore, float SecondsSurvived)
+{
+	if (ScoreText)
+	{
+		ScoreText->SetText(FText::FromString(FString::Printf(TEXT("Your Score:\n%d"), FinalScore)));
+	}
+
+	if (TimeText)
+	{
+		const int32 total = FMath::FloorToInt(SecondsSurvived);
+		TimeText->SetText(FText::FromString(FString::Printf(TEXT("Time Survived:\n %d:%02d"), total / 60, total % 60)));
+	}
+	
+	if (HighScoreText)
+	{
+		bool bIsNewHighScore = false;
+		const int32 Best = UFC2SaveGame::SubmitScore(FinalScore, bIsNewHighScore);
+		
+		HighScoreText->SetText(FText::FromString(bIsNewHighScore
+			? FString::Printf(TEXT("New High Score:\n %d"), Best)
+			: FString::Printf(TEXT("High Score:\n %d"), Best)));
+	}
+}
 
 void UGameOverWidget::NativeConstruct()
 {

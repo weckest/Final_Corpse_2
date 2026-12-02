@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "GameOverWidget.generated.h"
 
+class UTextBlock;
 class UButton;
 /**
  * 
@@ -15,7 +16,20 @@ class FINAL_CORPSE_2_API UGameOverWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+public:
+	UFUNCTION(BlueprintCallable, Category = "GameOver")
+	void ShowResults(int32 FinalScore, float SecondsSurvived);
+	
 protected:
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> ScoreText;
+	
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> TimeText;
+	
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UTextBlock> HighScoreText;
+	
 	virtual void NativeConstruct() override;
 	
 	UPROPERTY(meta = (BindWidget))

@@ -58,4 +58,7 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "EnemyStats")
 	int BaseScore = 100;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "EnemyStats")
+	float BaseGold = 10.0f;
 };
