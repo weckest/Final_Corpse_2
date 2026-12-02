@@ -23,6 +23,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Difficulty")
 	float GetRewardMultiplier() const;
 	
+	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+	
+	
+	
 protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Difficulty", meta = (ClampMin = "0"))
