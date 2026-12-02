@@ -3,6 +3,7 @@
 
 #include "UI/MainHUD.h"
 
+#include "TimerManager.h"
 #include "Abilities/PlayerStats.h"
 #include "Character/PlayerCharacter.h"
 #include "Components/HorizontalBox.h"
@@ -17,41 +18,13 @@ void UMainHUD::NativeConstruct()
 {
 	Super::NativeConstruct();
 	
-	if (APlayerController* PC = GetOwningPlayer())
-	{
-		if (APawn* Pawn = PC->GetPawn())
-		{
-			InventoryComponent = Pawn->FindComponentByClass<UInventoryComponent>();
-			PlayerStats = Pawn->FindComponentByClass<UPlayerStats>();
-		}
-		
-		if (PlayerStats)
-		{
-			AActor* Player = PlayerStats->GetOwner();
-			if (APlayerCharacter* Character = Cast<APlayerCharacter>(Player))
-			{
-				Character->GamePlayEvent.AddDynamic(this, &UMainHUD::UpdateStaminaBar);
-				Character->GamePlayEvent.AddDynamic(this, &UMainHUD::UpdatePrimaryAbility);
-				Character->GamePlayEvent.AddDynamic(this, &UMainHUD::UpdateSecondaryAbility);
-				Character->GamePlayEvent.AddDynamic(this, &UMainHUD::HandleHealthEvent);
-			}
-		}
-		
-		if (InventoryComponent)
-		{
-			InventoryComponent->OnInventoryUpdated.AddDynamic(this, &UMainHUD::RefreshItemBar);
-		}
-		
-		RefreshHealth();
-		RefreshItemBar();
-	}
-}
-
-void UMainHUD::UpdateStaminaBar(const FGameplayEventData& GameplayEventData)
-{
-	if (GameplayEventData.EventTag != FGameplayTag::RequestGameplayTag(FName("Event.Stamina.Changed"))) return;
+	RefreshAll();
 	
-	//update the stamina bar TO-DO
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().SetTimerForNextTick(
+			FTimerDelegate::CreateUObject(this,&UMainHUD::RefreshAll));
+	}
 }
 
 void UMainHUD::UpdatePrimaryAbility(const FGameplayEventData& GameplayEventData)
@@ -87,6 +60,7 @@ void UMainHUD::HandleHealthEvent(const FGameplayEventData& GameplayEventData)
 
 void UMainHUD::RefreshHealth()
 {
+	UE_LOG(LogTemp, Warning, TEXT("HUD RefreshHealth Called. Stats = %d Bar = %d"), PlayerStats != nullptr, HealthBar != nullptr);
 	if (!PlayerStats || !HealthBar) return;
 	
 	static const FGameplayTag healthTag = FGameplayTag::RequestGameplayTag(FName("Stats.Health"));
@@ -105,6 +79,7 @@ void UMainHUD::RefreshHealth()
 
 void UMainHUD::RefreshItemBar()
 {
+	UE_LOG(LogTemp, Warning, TEXT("HUD RefreshItemBar Called. Inventory = %d Itembar = %d ItemSlotClass = %d"), InventoryComponent != nullptr, Itembar != nullptr, ItemSlotClass != nullptr);
 	if (!InventoryComponent || !Itembar || !ItemSlotClass) return;
 	
 	Itembar->ClearChildren();
@@ -116,5 +91,49 @@ void UMainHUD::RefreshItemBar()
 			ItemSlot->SetItem(Pair.Key, Pair.Value);
 			Itembar->AddChild(ItemSlot);
 		}
+	}
+}
+
+void UMainHUD::TryBindToPlayer()
+{
+	if (bBoundToPlayer) return;
+	
+	APlayerController* PC = GetOwningPlayer();
+	APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Pawn) return;
+	
+	InventoryComponent = Pawn->FindComponentByClass<UInventoryComponent>();
+	PlayerStats = Pawn->FindComponentByClass<UPlayerStats>();
+	
+	if (APlayerCharacter* Character = Cast<APlayerCharacter>(Pawn))
+	{
+
+		Character->GamePlayEvent.AddDynamic(this, &UMainHUD::HandleHealthEvent);
+		
+		if (PlayerStats)
+		{
+			PlayerStats->OnPlayerStatsUpdated.AddDynamic(this, &UMainHUD::HandleStatChanged);
+		}
+		if (InventoryComponent)
+		{
+			InventoryComponent->OnInventoryUpdated.AddDynamic(this, &UMainHUD::RefreshItemBar);
+		}
+		bBoundToPlayer = true;
+	}
+}
+
+void UMainHUD::RefreshAll()
+{
+	TryBindToPlayer();
+	RefreshHealth();
+	RefreshItemBar();
+}
+
+void UMainHUD::HandleStatChanged(FGameplayTag StatTag)
+{
+	static const FGameplayTag healthTag = FGameplayTag::RequestGameplayTag(FName("Stats.Health"));
+	if (StatTag == healthTag)
+	{
+		RefreshHealth();
 	}
 }
