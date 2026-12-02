@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "GameplayTagContainer.h"
 #include "MainHUD.generated.h"
 
 class UHorizontalBox;
@@ -44,8 +45,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UPlayerStats> PlayerStats;
 	
-	UFUNCTION()
-	void UpdateStaminaBar(const FGameplayEventData& GameplayEventData);
+
 	
 	UFUNCTION()
 	void UpdatePrimaryAbility(const FGameplayEventData& GameplayEventData);
@@ -60,4 +60,13 @@ private:
 	
 	UFUNCTION()
 	void RefreshItemBar();
+	
+	void TryBindToPlayer();
+	
+	void RefreshAll();
+	
+	UFUNCTION()
+	void HandleStatChanged(FGameplayTag StatTag);
+	
+	bool bBoundToPlayer = false;
 };
