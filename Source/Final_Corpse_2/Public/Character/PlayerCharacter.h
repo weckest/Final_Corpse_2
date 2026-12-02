@@ -178,4 +178,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ShowGameOverUI();
 	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
+	FName DeathSFX;
+	
 };

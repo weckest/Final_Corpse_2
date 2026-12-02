@@ -3,8 +3,10 @@
 
 #include "Main Menu/MainMenuWidget.h"
 
+#include "Audio/USFXSubsystem.h"
 #include "Components/Button.h"
 #include "Components/WidgetSwitcher.h"
+#include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
 
 void UMainMenuWidget::NativeConstruct()
@@ -55,6 +57,14 @@ void UMainMenuWidget::OnPlayClicked()
 		PC->bShowMouseCursor = false;
 	}
 	
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFX2D(UIClickSFX);
+		}
+	}
+	
 	UGameplayStatics::OpenLevel(this, GameplayLevelName);
 }
 
@@ -64,6 +74,14 @@ void UMainMenuWidget::OnSettingsClicked()
 	{
 		MenuSwitcher->SetActiveWidget(SettingsPanel);
 	}
+	
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFX2D(UIClickSFX);
+		}
+	}
 }
 
 void UMainMenuWidget::OnCreditsClicked()
@@ -71,6 +89,14 @@ void UMainMenuWidget::OnCreditsClicked()
 	if (MenuSwitcher && CreditsPanel)
 	{
 		MenuSwitcher->SetActiveWidget(CreditsPanel);
+	}
+	
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFX2D(UIClickSFX);
+		}
 	}
 }
 
@@ -80,9 +106,25 @@ void UMainMenuWidget::OnBackClicked()
 	{
 		MenuSwitcher->SetActiveWidget(MainMenuPanel);
 	}
+	
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFX2D(UIClickSFX);
+		}
+	}
 }
 
 void UMainMenuWidget::OnQuitClicked()
 {
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSys->PlaySFX2D(UIClickSFX);
+		}
+	}
+	
 	UKismetSystemLibrary::QuitGame(this, GetOwningPlayer(),EQuitPreference::Quit, false);
 }

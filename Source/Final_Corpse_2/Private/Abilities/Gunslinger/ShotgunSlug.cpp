@@ -7,10 +7,12 @@
 #include "NiagaraFunctionLibrary.h"
 #include "Abilities/PlayerStats.h"
 #include "Animation/AnimInstance.h"
+#include "Audio/USFXSubsystem.h"
 #include "Character/PlayerCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/BaseEnemy.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Kismet/GameplayStatics.h"
@@ -192,6 +194,14 @@ void UShotgunSlug::Shoot(AActor* AbilityUser)
 						DecalRotation,
 						0.0f
 					);
+				}
+			}
+			
+			if (UGameInstance* GI = Player->GetGameInstance())
+			{
+				if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+				{
+					SFXSys->PlaySFXAtLocation(FireSFX, Player->GetActorLocation());
 				}
 			}
 		}

@@ -6,12 +6,14 @@
 #include "EnhancedInputComponent.h"
 #include "TimerManager.h"
 #include "Abilities/PlayerStats.h"
+#include "Audio/USFXSubsystem.h"
 #include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaminaComponent.h"
 #include "Enemies/BaseEnemy.h"
 #include "Enemies/EnemyStatsComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Math/UnitConversion.h"
@@ -440,6 +442,14 @@ void APlayerCharacter::Hit(const FGameplayEventData& EventData)
 				bIsDead = true;
 				DisableInput(PC);
 				GetCharacterMovement()->StopMovementImmediately();
+				
+				if (UGameInstance* GI = GetGameInstance())
+				{
+					if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+					{
+						SFXSys->PlaySFXAtLocation(DeathSFX, GetActorLocation());
+					}
+				}
 				
 				GetWorldTimerManager().SetTimer(
 						DeathTimerHandle,

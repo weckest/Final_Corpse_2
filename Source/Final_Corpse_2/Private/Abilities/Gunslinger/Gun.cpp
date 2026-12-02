@@ -9,11 +9,13 @@
 #include "SAdvancedTransformInputBox.h"
 #include "Abilities/PlayerStats.h"
 #include "Animation/AnimInstance.h"
+#include "Audio/USFXSubsystem.h"
 #include "Character/PlayerCharacter.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Enemies/BaseEnemy.h"
 #include "Enemies/EnemyStatsComponent.h"
 #include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "Engine/Texture2D.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -171,6 +173,15 @@ void UGun::Shoot(AActor* AbilityUser)
 					);
 				}
 			}
+			
+			if (UGameInstance* GI = Player->GetGameInstance())
+			{
+				if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
+				{
+					SFXSys->PlaySFXAtLocation(FireSFX, Player->GetActorLocation());
+				}
+			}
+			
 		}
 	}
 }
