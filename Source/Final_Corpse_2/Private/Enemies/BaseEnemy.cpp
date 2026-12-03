@@ -184,10 +184,9 @@ void ABaseEnemy::ApplyAttackHit()
 	if (!Player)return;
 	
 	// reach in reach and in front
-	const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
-	const float Reach = EnemyStats->BaseAttackRange + HitRangeTolerance;
-	if (ToPlayer.SizeSquared() > Reach * Reach) return;
+	if (!IsPlayerInAttackRange(HitRangeTolerance)) return;
 	
+	const FVector ToPlayer = Player->GetActorLocation() - GetActorLocation();
 	const float MinDot = FMath::Cos(FMath::DegreesToRadians(HitHalfAngle));
 	if (FVector::DotProduct(GetActorForwardVector().GetSafeNormal2D(), ToPlayer.GetSafeNormal2D())< MinDot)return;
 	
@@ -253,6 +252,16 @@ float ABaseEnemy::GetScoreValue() const
 float ABaseEnemy::GetAttackDamage() const
 {
 	return EnemyStats ? EnemyStats->BaseAttack * DifficultyMult : 0.0f;
+}
+
+bool ABaseEnemy::IsPlayerInAttackRange(float ExtraRange) const
+{
+	if (!EnemyStats || !ListenedPlayer) return false;
+	
+	const FVector ToPlayer = ListenedPlayer->GetActorLocation() - GetActorLocation();
+	const float Reach = EnemyStats->BaseAttackRange + ExtraRange;
+	
+	return ToPlayer.SizeSquared2D() <= Reach * Reach && FMath::Abs(ToPlayer.Z) <= AttackReachHeight;
 }
 
 void ABaseEnemy::Die()

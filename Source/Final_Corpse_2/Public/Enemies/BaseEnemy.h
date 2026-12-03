@@ -113,6 +113,12 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "SFX")
 	FName DeathSFX;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Enemy|Attack")
+	float AttackReachHeight = 350.0f;
+	
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category="Enemy|Attack")
+	bool IsPlayerInAttackRange(float ExtraRange = 0.0f) const;
 
 private:
 	
