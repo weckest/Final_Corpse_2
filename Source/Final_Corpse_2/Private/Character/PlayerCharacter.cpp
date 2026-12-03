@@ -78,7 +78,7 @@ void APlayerCharacter::Look(const FInputActionValue& Value)
 {
 	if (!GetController()) return;
 	
-	FVector2D LookAxisVector = Value.Get<FVector2d>();
+	FVector2D LookAxisVector = Value.Get<FVector2d>() * 0.25f;
 	
 	AddControllerYawInput(LookAxisVector.X);
 	AddControllerPitchInput(LookAxisVector.Y);
