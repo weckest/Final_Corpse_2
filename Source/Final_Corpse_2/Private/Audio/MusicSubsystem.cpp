@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Audio/UMusicSubsystem.h"
+#include "Audio/MusicSubsystem.h"
 
 #include "TimerManager.h"
 #include "Audio/GameAudioSettings.h"
@@ -13,7 +13,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 
-void UUMusicSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+void UMusicSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	
@@ -23,7 +23,7 @@ void UUMusicSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 }
 
-USoundBase* UUMusicSubsystem::FindTrack(FName TrackName) const
+USoundBase* UMusicSubsystem::FindTrack(FName TrackName) const
 {
 	if (!TrackLibrary)
 	{
@@ -40,7 +40,7 @@ USoundBase* UUMusicSubsystem::FindTrack(FName TrackName) const
 	return nullptr;
 }
 
-void UUMusicSubsystem::PlayMusic(FName TrackName)
+void UMusicSubsystem::PlayMusic(FName TrackName)
 {
 	if (!TrackLibrary) return;
 	
@@ -89,15 +89,15 @@ void UUMusicSubsystem::PlayMusic(FName TrackName)
 		MusicTrack->IsPlaying() ? TEXT("true") : TEXT("false"));
 }
 
-void UUMusicSubsystem::SetMusicVolume(float NewVolume)
+void UMusicSubsystem::SetMusicVolume(float NewVolume)
 {
 	if (MusicTrack && MusicTrack->IsPlaying())
 	{
-		MusicTrack->AdjustVolume(0.0f, FMath::Clamp(NewVolume, 0.0f, 1.0f));
+		MusicTrack->AdjustVolume(0.0f, FMath::Clamp(NewVolume, 0.0001f, 1.0f));
 	}
 }
 
-void UUMusicSubsystem::SetFilterActive(bool bEnable)
+void UMusicSubsystem::SetFilterActive(bool bEnable)
 {
 	if (!MusicTrack) return;
 	

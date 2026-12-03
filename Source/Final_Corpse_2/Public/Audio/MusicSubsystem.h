@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/TimerHandle.h"
 #include "Subsystems/GameInstanceSubsystem.h"
-#include "UMusicSubsystem.generated.h"
+#include "MusicSubsystem.generated.h"
 
 class UAudioLibrary;
 class UAudioComponent;
@@ -16,7 +16,7 @@ class USoundBase;
  * 
  */
 UCLASS()
-class FINAL_CORPSE_2_API UUMusicSubsystem : public UGameInstanceSubsystem
+class FINAL_CORPSE_2_API UMusicSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 	
@@ -28,6 +28,9 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Music")
 	void SetMusicVolume(float NewVolume);
+	
+	UFUNCTION(BlueprintCallable, Category = "Music")
+	float GetMusicVolume() const {return GlobalMusicVolume;}
 	
 	UFUNCTION(BlueprintCallable, Category = "Music")
 	void SetFilterActive(bool bEnable);
@@ -44,5 +47,7 @@ private:
 	FTimerHandle SweepHandle;
 	
 	float TargetFreq, CurrentFreq;
+	
+	float GlobalMusicVolume = 0.7f;
 	
 };

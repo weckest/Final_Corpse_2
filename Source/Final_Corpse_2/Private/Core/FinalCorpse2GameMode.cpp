@@ -3,7 +3,7 @@
 
 #include "Core/FinalCorpse2GameMode.h"
 #include "Character/BaseCharacter.h"
-#include "Audio/UMusicSubsystem.h"
+#include "Audio/MusicSubsystem.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerStart.h"
@@ -22,7 +22,7 @@ void AFinalCorpse2GameMode::BeginPlay()
 
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
-		if (UUMusicSubsystem* MusicSubsystem = GameInstance->GetSubsystem<UUMusicSubsystem>())
+		if (UMusicSubsystem* MusicSubsystem = GameInstance->GetSubsystem<UMusicSubsystem>())
 		{
 			MusicSubsystem->PlayMusic("MainTheme");
 		}
