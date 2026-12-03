@@ -11,7 +11,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
+
 #include "Audio/USFXSubsystem.h"
+
+#include "Components/CapsuleComponent.h"
+
 #include "Core/FinalCorpse2GameMode.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/Engine.h"
@@ -257,7 +261,6 @@ void ABaseEnemy::Die()
 	
 	if (ListenedPlayer)
 	{
-		ListenedPlayer->GamePlayEvent.Broadcast({FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Killed")), ListenedPlayer, this, 0.0f});
 		ListenedPlayer->GamePlayEvent.Broadcast({
 			FGameplayTag::RequestGameplayTag(FName("Event.Enemy.Killed")),
 			ListenedPlayer,
@@ -266,6 +269,7 @@ void ABaseEnemy::Die()
 		});
 	}
 	
+
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
@@ -273,8 +277,25 @@ void ABaseEnemy::Die()
 			SFXSys->PlaySFXAtLocation(DeathSFX, GetActorLocation());
 		}
 	}
+
+	DetachFromControllerPendingDestroy();
+	GetCharacterMovement()->StopMovementImmediately();
+	GetCharacterMovement()->DisableMovement();
+	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	
-	Destroy();
+	StopAnimMontage();
+	
+	const float Length = DeathMontage ? PlayAnimMontage(DeathMontage) : 0.0f;
+	if (Length > 0.0f)
+	{
+		SetLifeSpan(Length + CorpseLingerTime);
+	}
+	else
+	{
+		Destroy();
+	}
+
 }
 
 APlayerCharacter* ABaseEnemy::GetTargetPlayer()
