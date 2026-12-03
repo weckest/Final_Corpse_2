@@ -3,8 +3,10 @@
 
 #include "Main Menu/MainMenuWidget.h"
 
+#include "Audio/MusicSubsystem.h"
 #include "Audio/USFXSubsystem.h"
 #include "Components/Button.h"
+#include "Components/Slider.h"
 #include "Components/WidgetSwitcher.h"
 #include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
@@ -44,6 +46,24 @@ void UMainMenuWidget::NativeConstruct()
 	if (MenuSwitcher && MainMenuPanel)
 	{
 		MenuSwitcher->SetActiveWidget(MainMenuPanel);
+	}
+	
+	if (MusicSlider)
+	{
+		if (UMusicSubsystem* MusicSys = GetGameInstance()->GetSubsystem<UMusicSubsystem>())
+		{
+			MusicSlider->SetValue(MusicSys->GetMusicVolume());
+		}
+		MusicSlider->OnValueChanged.AddDynamic(this, &UMainMenuWidget::OnMusicChanged);
+	}
+	
+	if (SFXSlider)
+	{
+		if (USFXSubsystem* SFXSys = GetGameInstance()->GetSubsystem<USFXSubsystem>())
+		{
+			SFXSlider->SetValue(SFXSys->GetGlobalSFXVolume());
+		}
+		SFXSlider->OnValueChanged.AddDynamic(this, &UMainMenuWidget::OnSFXChanged);
 	}
 	
 }
@@ -127,4 +147,20 @@ void UMainMenuWidget::OnQuitClicked()
 	}
 	
 	UKismetSystemLibrary::QuitGame(this, GetOwningPlayer(),EQuitPreference::Quit, false);
+}
+
+void UMainMenuWidget::OnMusicChanged(float Value)
+{
+	if (UMusicSubsystem* MusicSys = GetGameInstance()->GetSubsystem<UMusicSubsystem>())
+	{
+		MusicSys->SetMusicVolume(Value);
+	}
+}
+
+void UMainMenuWidget::OnSFXChanged(float Value)
+{
+	if (USFXSubsystem* SFXSys = GetGameInstance()->GetSubsystem<USFXSubsystem>())
+	{
+		SFXSys->SetGlobalSFXVolume(Value);
+	}
 }

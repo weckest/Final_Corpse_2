@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "MainMenuWidget.generated.h"
 
+class USlider;
 class UWidgetSwitcher;
 class UButton;
 /**
@@ -49,6 +50,12 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	UButton* CreditsBackButton;
 	
+	UPROPERTY(meta = (BindWidget))
+	USlider* MusicSlider;
+	
+	UPROPERTY(meta = (BindWidget))
+	USlider* SFXSlider;
+	
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Menu")
 	FName GameplayLevelName = FName("CityMap");
@@ -71,5 +78,10 @@ private:
 	
 	UFUNCTION()
 	void OnQuitClicked();
+	
+	UFUNCTION()
+	void OnMusicChanged(float Value);
+	UFUNCTION()
+	void OnSFXChanged(float Value);
 	
 };

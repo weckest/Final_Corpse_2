@@ -26,6 +26,9 @@ public:
 	void PlaySFXAtLocation(FName SoundName, FVector Location, float VolumeMultiplier = 1.f, float PitchVariance = 0.05f);
 	
 	UFUNCTION(BlueprintCallable, Category = "Audio")
+	float GetGlobalSFXVolume() const {return GlobalSFXVolume;}
+	
+	UFUNCTION(BlueprintCallable, Category = "Audio")
 	void SetGlobalSFXVolume(float NewVolume);
 	
 private:
@@ -35,4 +38,5 @@ private:
 	TObjectPtr<UAudioLibrary> SoundLibrary;
 	
 	float GlobalSFXVolume = 0.7f;	
+	
 };
