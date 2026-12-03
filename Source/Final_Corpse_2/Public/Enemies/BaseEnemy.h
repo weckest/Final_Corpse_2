@@ -41,6 +41,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category="Enemy|Attack")
 	TObjectPtr<UAnimMontage> AttackMontage;
 	
+	UPROPERTY(EditDefaultsOnly, Category="Animation")
+	TObjectPtr<UAnimMontage> DeathMontage;
+	
+	UPROPERTY(EditDefaultsOnly, Category="Animation")
+	float CorpseLingerTime = 0.5f;
+	
 	UPROPERTY(EditDefaultsOnly, Category="Enemy|Attack", meta = (ClampMin="0"))
 	float HitRangeTolerance = 50.0f;
 	
