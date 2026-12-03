@@ -20,7 +20,7 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	
 	UFUNCTION(BlueprintCallable, Category = "Audio")
-	void PlaySFX2D(FName SoundName, float VolumeMultiplier = 1.f, float PitchVariance = 0.f);
+	void PlaySFX2D(FName SoundName, float VolumeMultiplier = 1.f, float PitchVariance = 0.05f);
 	
 	UFUNCTION(BlueprintCallable, Category = "Audio")
 	void PlaySFXAtLocation(FName SoundName, FVector Location, float VolumeMultiplier = 1.f, float PitchVariance = 0.05f);

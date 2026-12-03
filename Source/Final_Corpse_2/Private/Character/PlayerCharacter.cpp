@@ -6,6 +6,7 @@
 #include "EnhancedInputComponent.h"
 #include "TimerManager.h"
 #include "Abilities/PlayerStats.h"
+#include "Audio/MusicSubsystem.h"
 #include "Audio/USFXSubsystem.h"
 #include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
@@ -448,6 +449,11 @@ void APlayerCharacter::Hit(const FGameplayEventData& EventData)
 					if (USFXSubsystem* SFXSys = GI->GetSubsystem<USFXSubsystem>())
 					{
 						SFXSys->PlaySFXAtLocation(DeathSFX, GetActorLocation());
+					}
+					
+					if (UMusicSubsystem* MusicSys = GI->GetSubsystem<UMusicSubsystem>())
+					{
+						MusicSys->SetFilterActive(true);
 					}
 				}
 				

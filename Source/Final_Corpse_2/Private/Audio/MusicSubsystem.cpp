@@ -8,6 +8,7 @@
 #include "Audio/UAudioLibrary.h"
 #include "Audio/USFXSubsystem.h"
 #include "Components/AudioComponent.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
@@ -64,7 +65,7 @@ void UMusicSubsystem::PlayMusic(FName TrackName)
 		MusicTrack = UGameplayStatics::SpawnSound2D(
 			World,
 			*FoundTrack,
-			1.0f,
+			GlobalMusicVolume,
 			1.0f,
 			0.0f,
 			nullptr,
@@ -77,6 +78,9 @@ void UMusicSubsystem::PlayMusic(FName TrackName)
 		MusicTrack->SetSound(*FoundTrack);
 		MusicTrack->Play();
 	}
+	
+	MusicTrack->AdjustVolume(0.0f, FMath::Max(GlobalMusicVolume, 0.001f));
+	MusicTrack->SetVolumeMultiplier(GlobalMusicVolume);
 
 	if (!MusicTrack)
 	{
@@ -91,10 +95,12 @@ void UMusicSubsystem::PlayMusic(FName TrackName)
 
 void UMusicSubsystem::SetMusicVolume(float NewVolume)
 {
+	
 	if (MusicTrack && MusicTrack->IsPlaying())
 	{
 		MusicTrack->AdjustVolume(0.0f, FMath::Clamp(NewVolume, 0.0001f, 1.0f));
 	}
+	GlobalMusicVolume = NewVolume;
 }
 
 void UMusicSubsystem::SetFilterActive(bool bEnable)
