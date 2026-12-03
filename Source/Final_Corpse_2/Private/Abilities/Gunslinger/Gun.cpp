@@ -6,7 +6,6 @@
 #include "DrawDebugHelpers.h"
 #include "NiagaraComponentPoolMethodEnum.h"
 #include "NiagaraFunctionLibrary.h"
-#include "SAdvancedTransformInputBox.h"
 #include "Abilities/PlayerStats.h"
 #include "Animation/AnimInstance.h"
 #include "Audio/USFXSubsystem.h"

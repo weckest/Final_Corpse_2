@@ -3,9 +3,6 @@
 
 #include "Character/BaseCharacter.h"
 
-#include "Commandlets/GatherTextCommandletBase.h"
-
-
 // Sets default values
 ABaseCharacter::ABaseCharacter()
 {

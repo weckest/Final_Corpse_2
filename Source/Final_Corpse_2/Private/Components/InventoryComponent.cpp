@@ -23,21 +23,54 @@ UInventoryComponent::UInventoryComponent()
 void UInventoryComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	// ...
-	for (auto Item : Items)
+
+	UE_LOG(LogTemp, Warning, TEXT("InventoryComponent::BeginPlay started"));
+
+	AActor* Owner = GetOwner();
+
+	if (!IsValid(Owner))
 	{
-		for (UItemEffect* Effect: Item.Key.Get()->Effects)
-		{	
-			if (!Effect) continue;
-			if (GEngine)
+		UE_LOG(LogTemp, Error, TEXT("InventoryComponent has no valid owner"));
+		return;
+	}
+
+	for (const auto& Item : Items)
+	{
+		UItemDataAsset* ItemData = Item.Key.Get();
+
+		// Check that the inventory item actually exists.
+		if (!IsValid(ItemData))
+		{
+			UE_LOG(LogTemp, Error,TEXT("Inventory contains an invalid ItemDataAsset"));
+			continue;
+		}
+
+		UE_LOG(LogTemp, Warning,
+			TEXT("Initializing item: %s"),
+			*ItemData->GetName());
+
+		for (UItemEffect* Effect : ItemData->Effects)
+		{
+			if (!IsValid(Effect))
 			{
-				GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Blue, FString::Printf(TEXT("Effect: %s, %d"), *Effect->GetName(), Item.Value));
+				UE_LOG(LogTemp, Warning,
+					TEXT("Item %s contains an invalid effect"),
+					*ItemData->GetName());
+				continue;
 			}
-			Effect->OnAdded(GetOwner(), Item.Value);
+
+			UE_LOG(LogTemp, Warning,
+				TEXT("Applying effect: %s"),
+				*Effect->GetName());
+
+			Effect->OnAdded(Owner, Item.Value);
+
 			Effects.Add(Effect);
 		}
 	}
-	
+
+	UE_LOG(LogTemp, Warning,
+		TEXT("InventoryComponent::BeginPlay completed"));
 }
 
 void UInventoryComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
