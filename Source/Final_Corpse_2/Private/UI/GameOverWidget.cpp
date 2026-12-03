@@ -3,9 +3,11 @@
 
 #include "UI/GameOverWidget.h"
 
+#include "Audio/MusicSubsystem.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
 #include "Core/FC2SaveGame.h"
+#include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "PhysicsField/PhysicsFieldComponent.h"
 
@@ -50,5 +52,13 @@ void UGameOverWidget::NativeConstruct()
 
 void UGameOverWidget::OnButtonClicked()
 {
+	if (UGameInstance* GameInstance = GetGameInstance())
+	{
+		if (UMusicSubsystem* MusicSubsystem = GameInstance->GetSubsystem<UMusicSubsystem>())
+		{
+			MusicSubsystem->SetFilterActive(false);
+		}
+	}
+	
 	UGameplayStatics::OpenLevel(this, MainMenuLevelName);
 }

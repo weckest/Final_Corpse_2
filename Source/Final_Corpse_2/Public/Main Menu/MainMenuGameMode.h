@@ -16,4 +16,6 @@ class FINAL_CORPSE_2_API AMainMenuGameMode : public AGameModeBase
 
 public:
 	AMainMenuGameMode();
+	
+	virtual void BeginPlay() override;
 };
