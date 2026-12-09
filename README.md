@@ -4,16 +4,16 @@ Final Corpse 2 is an Unreal Engine 5 third-person action game prototype built in
 
 ## Features
 
-- Third-person movement with jumping, wall jumps, crouching, fast falling, and ground/air dashes
+- Third-person movement with jumping, wall jumps, fast falling, and ground/air dashes
 - Primary and secondary ability slots powered by a flexible C++ ability system
-- Gunslinger weapons, including an automatic gun and shotgun slug ability
+- Gunslinger weapons, including an shotgun blast and slug ability
 - Passive abilities such as airstrikes and weapon backblast
 - Tiered enemy spawning with randomized enemy groups and weighted spawn chances
 - Low-tier, mid-tier, and elite enemy classes
-- Inventory, item data assets, stat modifiers, and consumable effects
+- Inventory, item data assets, stat modifiers, and item effects
 - Shops with randomized item selections and purchases
 - Health, stamina, damage, cooldown, movement, and economy stats
-- Save-game support, main menu, HUD, and game-over UI
+- High scoring, main menu, HUD, and game-over UI
 - Music and positional/2D sound-effect subsystems
 
 ## Requirements
